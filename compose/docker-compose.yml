@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  ubuntu:
+    image: ubuntu:latest
+    container_name: ubuntu
+    hostname: ubuntu
+    tty: true
+    stdin_open: true
+    command: ["bash","-lc","apt-get update >/dev/null 2>&1 || true; tail -f /dev/null"]
+
+  redhat:
+    image: registry.access.redhat.com/ubi9/ubi:latest
+    container_name: redhat
+    hostname: redhat
+    tty: true
+    stdin_open: true
+    command: ["bash","-lc","tail -f /dev/null"]
+
+  debian:
+    image: debian:latest
+    container_name: debian
+    hostname: debian
+    tty: true
+    stdin_open: true
+    command: ["bash","-lc","apt-get update >/dev/null 2>&1 || true; tail -f /dev/null"]
+
+  fedora:
+    image: fedora:latest
+    container_name: fedora
+    hostname: fedora
+    tty: true
+    stdin_open: true
+    command: ["bash","-lc","tail -f /dev/null"]
+
+  alpine:
+    image: alpine:latest
+    container_name: alpine
+    hostname: alpine
+    tty: true
+    stdin_open: true
+    command: ["sh","-lc","tail -f /dev/null"]
