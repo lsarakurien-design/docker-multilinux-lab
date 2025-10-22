@@ -1,5 +1,4 @@
-data/
-*.json.gz
-packages.json
+# ignore large outputs (store summary only)
+data/packages.json
 __pycache__/
 *.pyc
