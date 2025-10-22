@@ -25,6 +25,51 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import List, Dict, Any, Tuple, Iterable
 
 
+# ---------------------------------------------------------------------
+# Helper functions to check, install, and remove packages temporarily
+# ---------------------------------------------------------------------
+
+def is_package_installed(manager: str, pkg: str) -> bool:
+    """Return True if package is installed (dpkg or rpm)."""
+    if manager == "dpkg":
+        cmd = ["dpkg-query", "-W", "-f=${Status}", pkg]
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            return "installed" in p.stdout.lower()
+        except subprocess.CalledProcessError:
+            return False
+    else:  # rpm
+        cmd = ["rpm", "-q", pkg]
+        p = subprocess.run(cmd, capture_output=True, text=True)
+        return p.returncode == 0
+
+
+def install_package(manager: str, pkg: str) -> bool:
+    """Temporarily install a package. Returns True on success."""
+    # WARNING: destructive operation. Run only in disposable VM if unsure.
+    if manager == "dpkg":
+        cmd = ["sudo", "apt-get", "install", "-y", pkg]
+    else:
+        cmd = ["sudo", "yum", "install", "-y", pkg]
+    try:
+        subprocess.run(cmd, check=True)
+        return True
+    except subprocess.CalledProcessError:
+        return False
+
+
+def remove_package(manager: str, pkg: str) -> bool:
+    """Remove package (used to cleanup temporary installs)."""
+    if manager == "dpkg":
+        cmd = ["sudo", "apt-get", "remove", "-y", pkg]
+    else:
+        cmd = ["sudo", "yum", "remove", "-y", pkg]
+    try:
+        subprocess.run(cmd, check=True)
+        return True
+    except subprocess.CalledProcessError:
+        return False
+
 # ------------------------------------------------------------
 # Helper: Detect which package manager is available
 # ------------------------------------------------------------
